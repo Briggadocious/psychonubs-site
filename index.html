@@ -30,21 +30,6 @@
       object-fit: contain;
       mask-image: radial-gradient(ellipse farthest-side, #000 89%, transparent 100%);
     }
-    button {
-      position: absolute;
-      bottom: max(1.5rem, env(safe-area-inset-bottom));
-      right: 1.5rem;
-      padding: .7rem 1rem;
-      min-height: 44px;
-      border: 1px solid #87626c;
-      border-radius: 3px;
-      color: inherit;
-      background: #160e13;
-      font: inherit;
-      cursor: pointer;
-    }
-    button:hover { background: #311620; }
-    button:focus-visible { outline: 2px solid #fd8b94; outline-offset: 4px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     @media (max-width: 650px) and (orientation: portrait) {
       video { object-fit: cover; aspect-ratio: 1 / 1; object-position: center; }
@@ -54,33 +39,25 @@
 <body>
   <main>
     <h1 class="sr-only">The Psycho Nubs</h1>
-    <video id="visualizer" width="1920" height="1080" muted loop playsinline preload="none"
+    <video id="visualizer" data-autoplay="motion-aware" width="1920" height="1080" muted loop playsinline preload="none"
       poster="poster.webp" aria-hidden="true">
       <source src="visualizer.mp4" type="video/mp4">
     </video>
-    <button id="playback" type="button" hidden>Play animation</button>
   </main>
   <script>
     const video = document.querySelector('#visualizer');
-    const playback = document.querySelector('#playback');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-    function updateButton() {
-      playback.textContent = video.paused ? 'Play animation' : 'Pause animation';
+    function syncPlayback() {
+      if (reducedMotion.matches) {
+        video.pause();
+      } else {
+        video.play().catch(() => {}); // The poster stays visible if autoplay is blocked.
+      }
     }
 
-    function play() {
-      video.play().catch(updateButton);
-    }
-
-    video.addEventListener('play', updateButton);
-    video.addEventListener('pause', updateButton);
-    playback.addEventListener('click', () => video.paused ? play() : video.pause());
-    reducedMotion.addEventListener('change', event => {
-      if (event.matches) video.pause();
-    });
-    playback.hidden = false;
-    if (!reducedMotion.matches) play();
+    reducedMotion.addEventListener('change', syncPlayback);
+    syncPlayback();
   </script>
 </body>
 </html>

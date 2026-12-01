@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The official website of The Psycho Nubs.">
+  <meta name="theme-color" content="#080609">
+  <meta property="og:title" content="The Psycho Nubs">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://psychonubs.com/">
+  <meta property="og:image" content="https://psychonubs.com/poster.webp">
+  <title>The Psycho Nubs</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; background: #080609; }
+    body { margin: 0; color: #f2ede2; font: 1rem system-ui, sans-serif; }
+    main {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 0 5rem;
+      background: radial-gradient(ellipse at center, #19090e, #080609 70%);
+    }
+    video {
+      display: block;
+      width: min(100%, 170svh, 120rem);
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      mask-image: radial-gradient(ellipse farthest-side, #000 89%, transparent 100%);
+    }
+    button {
+      position: absolute;
+      bottom: max(1.5rem, env(safe-area-inset-bottom));
+      right: 1.5rem;
+      padding: .7rem 1rem;
+      min-height: 44px;
+      border: 1px solid #87626c;
+      border-radius: 3px;
+      color: inherit;
+      background: #160e13;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: #311620; }
+    button:focus-visible { outline: 2px solid #fd8b94; outline-offset: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 650px) and (orientation: portrait) {
+      video { object-fit: cover; aspect-ratio: 1 / 1; object-position: center; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="sr-only">The Psycho Nubs</h1>
+    <video id="visualizer" width="1920" height="1080" muted loop playsinline preload="none"
+      poster="poster.webp" aria-hidden="true">
+      <source src="visualizer.mp4" type="video/mp4">
+    </video>
+    <button id="playback" type="button" hidden>Play animation</button>
+  </main>
+  <script>
+    const video = document.querySelector('#visualizer');
+    const playback = document.querySelector('#playback');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function updateButton() {
+      playback.textContent = video.paused ? 'Play animation' : 'Pause animation';
+    }
+
+    function play() {
+      video.play().catch(updateButton);
+    }
+
+    video.addEventListener('play', updateButton);
+    video.addEventListener('pause', updateButton);
+    playback.addEventListener('click', () => video.paused ? play() : video.pause());
+    reducedMotion.addEventListener('change', event => {
+      if (event.matches) video.pause();
+    });
+    playback.hidden = false;
+    if (!reducedMotion.matches) play();
+  </script>
+</body>
+</html>
